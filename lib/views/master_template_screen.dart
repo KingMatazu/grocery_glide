@@ -498,6 +498,10 @@ class _MasterTemplateScreenState extends ConsumerState<MasterTemplateScreen> {
       final currentMonth = DateFormat('yyyy-MM').format(DateTime.now());
       // Clear exisitng monthly items for current month
       await ref.read(groceryServiceProvider).clearMonthlyItems(currentMonth);
+      // Saving the template is an explicit reset of the current month, so the
+      // removals recorded for it have to go too. Left behind, they would make
+      // this deliberate rebuild quietly leave those entries out.
+      await ref.read(groceryServiceProvider).clearDismissalsForMonth(currentMonth);
       // Create fresh monthly itmes for current month
       await ref.read(groceryServiceProvider).createMonthlyListFromTemplate(currentMonth);
 

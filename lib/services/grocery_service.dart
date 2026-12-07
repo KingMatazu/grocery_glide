@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:grocery_glide/database/grocery_database.dart';
 import 'package:isar_community/isar.dart';
 
+import '../model/dismissed_template_item.dart';
 import '../model/grocery_item.dart';
 
 /// Reads and writes grocery data for exactly one account.
@@ -90,10 +91,7 @@ class GroceryService {
   Future<List<GroceryItem>> getAllItems() async {
     final uid = _uid;
     if (uid == null || uid.isEmpty) return const [];
-    return await _isar.groceryItems
-        .filter()
-        .ownerUidEqualTo(uid)
-        .findAll();
+    return await _isar.groceryItems.filter().ownerUidEqualTo(uid).findAll();
   }
 
   // Get bought items
@@ -143,6 +141,22 @@ class GroceryService {
     return await _isar.writeTxn(() async {
       final item = await _isar.groceryItems.get(id);
       if (item == null || !_owns(item)) return false;
+
+      // Record a dismissal for template-backed rows so the per-launch
+      // repopulation stops undoing this delete. A name that is not in the
+      // template is never re-added anyway, so recording it would only grow the
+      // table.
+      final monthKey = item.monthKey;
+      if (!item.isMasterTemplate && monthKey != null) {
+        final key = _dismissalKey(item.itemName);
+        final fromTemplate = (await getMasterTemplateItems())
+            .map((t) => _dismissalKey(t.itemName))
+            .contains(key);
+        if (fromTemplate) {
+          await _recordDismissal(item.ownerUid, monthKey, key);
+        }
+      }
+
       return await _isar.groceryItems.delete(id);
     });
   }
@@ -151,9 +165,96 @@ class GroceryService {
   Future<int> deleteAllItems() async {
     final uid = _owner;
     return await _isar.writeTxn(() async {
-      return await _isar.groceryItems
+      // Dismissals have to go too, or they would silently suppress template
+      // items the account gets back after rebuilding its lists.
+      await _isar.dismissedTemplateItems
           .filter()
           .ownerUidEqualTo(uid)
+          .deleteAll();
+      return await _isar.groceryItems.filter().ownerUidEqualTo(uid).deleteAll();
+    });
+  }
+
+  /// Reduces a name to the form removals are recorded under.
+  ///
+  /// The repopulation already compared names case-insensitively, so a dismissal
+  /// has to be keyed the same way or it would not be found again. Trimming too
+  /// keeps "Milk" and "Milk " as one item rather than letting stray whitespace
+  /// reintroduce a deleted entry.
+  static String _dismissalKey(String itemName) => itemName.trim().toLowerCase();
+
+  /// Decides which template entries still belong in a month.
+  ///
+  /// An entry is wanted when the month does not already hold it and the user has
+  /// not dismissed it. Pure so the rule can be pinned down without a database.
+  /// Every name goes through [_dismissalKey] rather than trusting the caller to
+  /// have keyed its input already.
+  static Set<String> templateNamesMissingFrom({
+    required Iterable<String> templateNames,
+    required Iterable<String> existingNames,
+    required Iterable<String> dismissedNames,
+  }) {
+    final present = existingNames.map(_dismissalKey).toSet();
+    final dismissed = dismissedNames.map(_dismissalKey).toSet();
+    return templateNames
+        .map(_dismissalKey)
+        .where((key) => !present.contains(key) && !dismissed.contains(key))
+        .toSet();
+  }
+
+  /// Every dismissal recorded against one month for this account.
+  Future<Set<String>> _dismissedNamesForMonth(String monthKey) async {
+    final uid = _owner;
+    final rows = await _isar.dismissedTemplateItems
+        .filter()
+        .ownerUidEqualTo(uid)
+        .and()
+        .monthKeyEqualTo(monthKey)
+        .findAll();
+    return rows.map((row) => row.itemNameKey).toSet();
+  }
+
+  /// Records a removal, ignoring a repeat of one already recorded.
+  ///
+  /// Needs an open write transaction, which is why this is not exposed on the
+  /// public surface: every caller already holds one.
+  Future<void> _recordDismissal(
+    String uid,
+    String monthKey,
+    String nameKey,
+  ) async {
+    final existing = await _isar.dismissedTemplateItems
+        .filter()
+        .ownerUidEqualTo(uid)
+        .and()
+        .monthKeyEqualTo(monthKey)
+        .and()
+        .itemNameKeyEqualTo(nameKey)
+        .findFirst();
+    if (existing != null) return;
+
+    await _isar.dismissedTemplateItems.put(
+      DismissedTemplateItem()
+        ..ownerUid = uid
+        ..monthKey = monthKey
+        ..itemNameKey = nameKey
+        ..createdAt = DateTime.now(),
+    );
+  }
+
+  /// Forgets every dismissal recorded for a month.
+  ///
+  /// Used by the explicit "save template" reset, which already wipes and
+  /// rebuilds the current month. Leaving the dismissals behind would make that
+  /// deliberate reset quietly leave entries out.
+  Future<void> clearDismissalsForMonth(String monthKey) async {
+    final uid = _owner;
+    await _isar.writeTxn(() async {
+      await _isar.dismissedTemplateItems
+          .filter()
+          .ownerUidEqualTo(uid)
+          .and()
+          .monthKeyEqualTo(monthKey)
           .deleteAll();
     });
   }
@@ -330,19 +431,32 @@ class GroceryService {
           .isMasterTemplateEqualTo(false)
           .deleteAll();
 
-      // Create monthly items from template
-      final monthlyItems = masterItems.map((item) {
-        final newItem = GroceryItem(
-          itemName: item.itemName,
-          quantity: item.quantity,
-          price: item.price,
-          notes: item.notes,
-        );
-        newItem.monthKey = monthKey;
-        newItem.isMasterTemplate = false;
-        newItem.ownerUid = uid;
-        return newItem;
-      }).toList();
+      // Create monthly items from template, skipping anything the user removed
+      // from this month. The month is emptied just above, so an entry on the
+      // existing-items side would never match; consulting the dismissals is what
+      // stops a month the user emptied from being refilled behind their back.
+      final dismissed = await _dismissedNamesForMonth(monthKey);
+      final wanted = templateNamesMissingFrom(
+        templateNames: masterItems.map((item) => item.itemName),
+        existingNames: const <String>[],
+        dismissedNames: dismissed,
+      );
+
+      final monthlyItems = masterItems
+          .where((item) => wanted.contains(_dismissalKey(item.itemName)))
+          .map((item) {
+            final newItem = GroceryItem(
+              itemName: item.itemName,
+              quantity: item.quantity,
+              price: item.price,
+              notes: item.notes,
+            );
+            newItem.monthKey = monthKey;
+            newItem.isMasterTemplate = false;
+            newItem.ownerUid = uid;
+            return newItem;
+          })
+          .toList();
 
       await _isar.groceryItems.putAll(monthlyItems);
     });
@@ -426,12 +540,22 @@ class GroceryService {
         .map((item) => item.itemName.toLowerCase())
         .toSet();
 
+    // An entry the user removed from this month is deliberately not re-added.
+    // Entries added to the template after the month was seeded still are, which
+    // is what this pass is for.
+    final dismissed = await _dismissedNamesForMonth(monthKey);
+    final wanted = templateNamesMissingFrom(
+      templateNames: masterItems.map((item) => item.itemName),
+      existingNames: existingNames,
+      dismissedNames: dismissed,
+    );
+
     var addedCount = 0;
 
     await _isar.writeTxn(() async {
       for (final masterItem in masterItems) {
-        // Only add if item doesn't exist
-        if (!existingNames.contains(masterItem.itemName.toLowerCase())) {
+        // Only add if item doesn't exist and wasn't dismissed
+        if (wanted.contains(_dismissalKey(masterItem.itemName))) {
           final newItem = GroceryItem(
             itemName: masterItem.itemName,
             quantity: masterItem.quantity,

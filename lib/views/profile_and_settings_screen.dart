@@ -4,6 +4,7 @@ import 'package:grocery_glide/providers/auth_provider.dart';
 import 'package:grocery_glide/providers/currency_provider.dart';
 import 'package:grocery_glide/providers/grocery_providers.dart';
 import 'package:grocery_glide/providers/startup_provider.dart';
+import 'package:grocery_glide/services/user_display.dart';
 import 'package:grocery_glide/services/notification_service.dart';
 import 'package:grocery_glide/themes/theme_provider.dart';
 import 'package:grocery_glide/views/master_template_screen.dart';
@@ -429,7 +430,7 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            currentUser?.displayName ?? currentUser?.email ?? 'User',
+            UserDisplay.name(currentUser?.displayName, currentUser?.email),
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurface,
               fontSize: 20,
@@ -491,15 +492,16 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
                   child: (currentUser?.photoURL == null ||
                           currentUser!.photoURL!.isEmpty)
                       ? Text(
-                          currentUser?.displayName?.substring(0, 1).toUpperCase() ??
-                              currentUser?.email?.substring(0, 1).toUpperCase() ??
-                              'U',
+                          UserDisplay.initial(
+                            currentUser?.displayName,
+                            currentUser?.email,
+                          ),
                           style: const TextStyle(color: Colors.white),
                         )
                       : null,
                 ),
                 title: Text(
-                  currentUser?.displayName ?? currentUser?.email ?? 'User',
+                  UserDisplay.name(currentUser?.displayName, currentUser?.email),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 16,
