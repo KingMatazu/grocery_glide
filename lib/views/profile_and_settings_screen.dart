@@ -12,7 +12,6 @@ import 'package:grocery_glide/views/sign_out_success_screen.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-
 class ProfileAndSettingsScreen extends ConsumerWidget {
   const ProfileAndSettingsScreen({super.key});
 
@@ -20,7 +19,7 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
     final currency = ref.watch(currencyProvider);
-    
+
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -34,10 +33,10 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
           children: [
             _buildProfileSection(context, ref),
             const SizedBox(height: 32),
-            
+
             _buildAuthSection(context, ref),
             const SizedBox(height: 24),
-            
+
             _buildSettingsSection(
               context,
               title: 'Appearance',
@@ -63,21 +62,23 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(width: 8,),
+                      const SizedBox(width: 8),
                       Icon(
                         Icons.arrow_forward_ios,
-                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withValues(alpha: 0.4),
                         size: 16,
-                      )
+                      ),
                     ],
                   ),
                   onTap: () => _showCurrencySelector(context, ref, currency),
                 ),
               ],
             ),
-            
+
             const SizedBox(height: 24),
-            
+
             _buildSettingsSection(
               context,
               title: 'Template Management',
@@ -96,9 +97,9 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            
+
             const SizedBox(height: 24),
-            
+
             _buildSettingsSection(
               context,
               title: 'Data Management',
@@ -124,9 +125,9 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            
+
             const SizedBox(height: 24),
-            
+
             _buildSettingsSection(
               context,
               title: 'App Settings',
@@ -145,7 +146,7 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            
+
             const SizedBox(height: 40),
           ],
         ),
@@ -175,7 +176,11 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
     }
   }
 
-  void _showThemeSelector(BuildContext context, WidgetRef ref, ThemeMode currentMode) {
+  void _showThemeSelector(
+    BuildContext context,
+    WidgetRef ref,
+    ThemeMode currentMode,
+  ) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -192,11 +197,13 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
               height: 4,
               margin: const EdgeInsets.only(bottom: 20),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            
+
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               child: Text(
@@ -208,9 +215,9 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 8),
-            
+
             _buildThemeOption(
               context: context,
               icon: Icons.light_mode,
@@ -218,11 +225,13 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
               subtitle: 'Use light theme',
               isSelected: currentMode == ThemeMode.light,
               onTap: () {
-                ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.light);
+                ref
+                    .read(themeModeProvider.notifier)
+                    .setThemeMode(ThemeMode.light);
                 Navigator.pop(context);
               },
             ),
-            
+
             _buildThemeOption(
               context: context,
               icon: Icons.dark_mode,
@@ -230,11 +239,13 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
               subtitle: 'Use dark theme',
               isSelected: currentMode == ThemeMode.dark,
               onTap: () {
-                ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.dark);
+                ref
+                    .read(themeModeProvider.notifier)
+                    .setThemeMode(ThemeMode.dark);
                 Navigator.pop(context);
               },
             ),
-            
+
             _buildThemeOption(
               context: context,
               icon: Icons.brightness_auto,
@@ -242,11 +253,13 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
               subtitle: 'Follow system theme',
               isSelected: currentMode == ThemeMode.system,
               onTap: () {
-                ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.system);
+                ref
+                    .read(themeModeProvider.notifier)
+                    .setThemeMode(ThemeMode.system);
                 Navigator.pop(context);
               },
             ),
-            
+
             const SizedBox(height: 10),
           ],
         ),
@@ -266,14 +279,14 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
       leading: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: isSelected 
+          color: isSelected
               ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)
               : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Icon(
           icon,
-          color: isSelected 
+          color: isSelected
               ? Theme.of(context).colorScheme.primary
               : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -303,7 +316,11 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
     );
   }
 
-  void _showCurrencySelector(BuildContext context, WidgetRef ref, CurrencyData currentCurrency){
+  void _showCurrencySelector(
+    BuildContext context,
+    WidgetRef ref,
+    CurrencyData currentCurrency,
+  ) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -320,11 +337,13 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
               height: 4,
               margin: const EdgeInsets.only(bottom: 20),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.3),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            
+
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               child: Text(
@@ -336,24 +355,28 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 8),
-            
+
             Expanded(
               child: ListView.builder(
                 itemCount: AppCurrencies.currencies.length,
                 itemBuilder: (context, index) {
                   final currency = AppCurrencies.currencies[index];
                   final isSelected = currency.code == currentCurrency.code;
-                  
+
                   return ListTile(
                     leading: Container(
                       width: 50,
                       height: 50,
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)
-                            : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1),
+                            ? Theme.of(
+                                context,
+                              ).colorScheme.primary.withValues(alpha: 0.2)
+                            : Theme.of(
+                                context,
+                              ).colorScheme.onSurface.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Center(
@@ -374,7 +397,9 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontSize: 16,
-                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
                       ),
                     ),
                     subtitle: Text(
@@ -421,11 +446,19 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
           CircleAvatar(
             radius: 40,
             backgroundColor: Theme.of(context).colorScheme.primary,
-            backgroundImage: (currentUser?.photoURL != null && currentUser!.photoURL!.isNotEmpty)
+            backgroundImage:
+                (currentUser?.photoURL != null &&
+                    currentUser!.photoURL!.isNotEmpty)
                 ? NetworkImage(currentUser.photoURL!)
                 : null,
-            child: (currentUser?.photoURL == null || currentUser!.photoURL!.isEmpty)
-                ? Icon(Icons.person, color: Theme.of(context).colorScheme.onPrimary, size: 40)
+            child:
+                (currentUser?.photoURL == null ||
+                    currentUser!.photoURL!.isEmpty)
+                ? Icon(
+                    Icons.person,
+                    color: Theme.of(context).colorScheme.onPrimary,
+                    size: 40,
+                  )
                 : null,
           ),
           const SizedBox(height: 16),
@@ -449,7 +482,6 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
       ),
     );
   }
-
 
   Widget _buildAuthSection(BuildContext context, WidgetRef ref) {
     final currentUser = ref.watch(currentUserProvider);
@@ -479,60 +511,69 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
               color: Theme.of(context).dividerColor.withValues(alpha: 0.2),
             ),
           ),
-          child: Column(
-            children: [
-              ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: Theme.of(context).colorScheme.primary,
-                  backgroundImage:
-                      (currentUser?.photoURL != null &&
-                          currentUser!.photoURL!.isNotEmpty)
-                          ? NetworkImage(currentUser.photoURL!)
-                          : null,
-                  child: (currentUser?.photoURL == null ||
-                          currentUser!.photoURL!.isEmpty)
-                      ? Text(
-                          UserDisplay.initial(
-                            currentUser?.displayName,
-                            currentUser?.email,
-                          ),
-                          style: const TextStyle(color: Colors.white),
-                        )
-                      : null,
-                ),
-                title: Text(
-                  UserDisplay.name(currentUser?.displayName, currentUser?.email),
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
+          child: Material(
+            type: MaterialType.transparency,
+            borderRadius: BorderRadius.circular(12),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: Theme.of(context).colorScheme.primary,
+                    backgroundImage:
+                        (currentUser?.photoURL != null &&
+                            currentUser!.photoURL!.isNotEmpty)
+                        ? NetworkImage(currentUser.photoURL!)
+                        : null,
+                    child:
+                        (currentUser?.photoURL == null ||
+                            currentUser!.photoURL!.isEmpty)
+                        ? Text(
+                            UserDisplay.initial(
+                              currentUser?.displayName,
+                              currentUser?.email,
+                            ),
+                            style: const TextStyle(color: Colors.white),
+                          )
+                        : null,
+                  ),
+                  title: Text(
+                    UserDisplay.name(
+                      currentUser?.displayName,
+                      currentUser?.email,
+                    ),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  subtitle: Text(
+                    currentUser?.email ?? 'Signed In',
+                    style: TextStyle(
+                      color: Theme.of(context).textTheme.bodyMedium?.color,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
-                subtitle: Text(
-                  currentUser?.email ?? 'Signed In',
-                  style: TextStyle(
-                    color: Theme.of(context).textTheme.bodyMedium?.color,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-              const Divider(height: 1),
-              ListTile(
-                leading: Icon(
-                  Icons.logout,
-                  color: Theme.of(context).colorScheme.error,
-                ),
-                title: Text(
-                  'Sign Out',
-                  style: TextStyle(
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(
+                    Icons.logout,
                     color: Theme.of(context).colorScheme.error,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
                   ),
+                  title: Text(
+                    'Sign Out',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  onTap: () => _signOut(context, ref),
                 ),
-                onTap: () => _signOut(context, ref),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],
@@ -550,7 +591,9 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
         ),
         content: Text(
           'Are you sure you want to sign out?',
-          style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color),
+          style: TextStyle(
+            color: Theme.of(context).textTheme.bodyMedium?.color,
+          ),
         ),
         actions: [
           TextButton(
@@ -591,9 +634,9 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
     }
 
     if (!context.mounted) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const SignOutSuccessScreen()),
-    );
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const SignOutSuccessScreen()));
   }
 
   Widget _buildSettingsSection(
@@ -623,8 +666,15 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
               color: Theme.of(context).dividerColor.withValues(alpha: 0.2),
             ),
           ),
-          child: Column(
-            children: items.map((item) => _buildSettingsItem(context, item)).toList(),
+          child: Material(
+            type: MaterialType.transparency,
+            borderRadius: BorderRadius.circular(12),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: items
+                  .map((item) => _buildSettingsItem(context, item))
+                  .toList(),
+            ),
           ),
         ),
       ],
@@ -635,7 +685,9 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
     return ListTile(
       leading: Icon(
         item.icon,
-        color: item.textColor ?? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8),
+        color:
+            item.textColor ??
+            Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8),
       ),
       title: Text(
         item.title,
@@ -681,7 +733,9 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
         ),
         content: Text(
           'This will mark all items in the current month as unbought. Continue?',
-          style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color),
+          style: TextStyle(
+            color: Theme.of(context).textTheme.bodyMedium?.color,
+          ),
         ),
         actions: [
           TextButton(
@@ -699,9 +753,9 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
 
     if (confirmed == true) {
       try {
-        await ref.read(groceryServiceProvider).resetMonthlyItemsToUnbought(
-          ref.read(selectedMonthProvider),
-        );
+        await ref
+            .read(groceryServiceProvider)
+            .resetMonthlyItemsToUnbought(ref.read(selectedMonthProvider));
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -746,7 +800,9 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
         ),
         content: Text(
           'This will permanently delete all your grocery data including templates and history. This action cannot be undone.',
-          style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color),
+          style: TextStyle(
+            color: Theme.of(context).textTheme.bodyMedium?.color,
+          ),
         ),
         actions: [
           TextButton(
@@ -836,7 +892,8 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
                       final granted = await NotificationService.instance
                           .requestPermission();
                       if (granted == true) {
-                        await NotificationService.instance.scheduleDailyReminders();
+                        await NotificationService.instance
+                            .scheduleDailyReminders();
                         await prefs.setBool(prefsKey, true);
                         if (dialogContext.mounted) {
                           Navigator.pop(dialogContext);
@@ -927,7 +984,11 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
                 color: Theme.of(context).colorScheme.primary,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.shopping_cart, color: Colors.white, size: 30),
+              child: const Icon(
+                Icons.shopping_cart,
+                color: Colors.white,
+                size: 30,
+              ),
             ),
             const SizedBox(height: 16),
             Text(
@@ -954,7 +1015,12 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Features:', style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
+                  Text(
+                    'Features:',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
                   const Text('• Master template management'),
                   const Text('• Monthly grocery lists'),
                   const Text('• Shopping progress tracking'),
@@ -967,14 +1033,16 @@ class ProfileAndSettingsScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('OK', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+            child: Text(
+              'OK',
+              style: TextStyle(color: Theme.of(context).colorScheme.primary),
+            ),
           ),
         ],
       ),
     );
   }
-
-  }
+}
 
 class _SettingsItem {
   final IconData icon;

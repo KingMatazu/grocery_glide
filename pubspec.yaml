@@ -16,6 +16,9 @@ dependencies:
     sdk: flutter
   flutter_slidable: ^4.0.1
   intl: ^0.20.2
+  # Community fork of Isar 3 (original is abandoned; its prebuilt .so files
+  # are not 16KB-page-size aligned, which fails Play's Android 15+ requirement).
+  # isar_community is a same-API drop-in with 16KB-aligned binaries.
   isar_community: ^3.3.2
   isar_community_flutter_libs: ^3.3.2
   path_provider: ^2.1.5

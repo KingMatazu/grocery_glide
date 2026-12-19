@@ -20,13 +20,9 @@ if (keystorePropertiesFile.exists()) {
 android {
     namespace = "com.bvbyco.grocery_glide"
     compileSdk = flutter.compileSdkVersion
-
-    // Pinned rather than inherited from the Flutter SDK. NDK r28 is the first
-    // series that links shared libraries with 16 KB page alignment by default,
-    // which Google Play requires for apps targeting API 35+ from 1 Feb 2027.
-    // Relying on `flutter.ndkVersion` meant the alignment of the shipped
-    // binaries depended on whichever NDK happened to be resolved.
-    ndkVersion = "28.2.13676358"
+    // NDK 27+ produces 16KB-aligned LOAD segments (Play Android 15+ requirement).
+    // flutter.ndkVersion is 28.2.13676358 on Flutter 3.47.2.
+    ndkVersion = flutter.ndkVersion
 
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
@@ -59,6 +55,14 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("release")
+        }
+    }
+
+    // Store .so files uncompressed and page-aligned so the OS can mmap them directly.
+    // Precondition for the per-library 16KB alignment check.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
         }
     }
 }

@@ -113,7 +113,10 @@ class _MasterTemplateScreenState extends ConsumerState<MasterTemplateScreen> {
           children: [
             Container(
               color: Theme.of(context).colorScheme.surface,
-              child: const CurrencySelector(),
+              child: Material(
+                type: MaterialType.transparency,
+                child: const CurrencySelector(),
+              ),
             ),
             Divider(height: 1, color: Theme.of(context).dividerColor),
             Expanded(
@@ -222,7 +225,11 @@ class _MasterTemplateScreenState extends ConsumerState<MasterTemplateScreen> {
       GroceryItem.template(itemName: 'Bread', quantity: 1, price: 2.50),
       GroceryItem.template(itemName: 'Eggs', quantity: 12, price: 4.00),
       GroceryItem.template(itemName: 'Bananas', quantity: 6, price: 2.00),
-      GroceryItem.template(itemName: 'Chicken Breast', quantity: 1, price: 8.00),
+      GroceryItem.template(
+        itemName: 'Chicken Breast',
+        quantity: 1,
+        price: 8.00,
+      ),
       GroceryItem.template(itemName: 'Rice', quantity: 1, price: 3.00),
       GroceryItem.template(itemName: 'Apples', quantity: 4, price: 3.50),
       GroceryItem.template(itemName: 'Yogurt', quantity: 4, price: 5.00),
@@ -257,9 +264,9 @@ class _MasterTemplateScreenState extends ConsumerState<MasterTemplateScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            skippedCount > 0 
-            ? 'Added $addedCount items. Skipped $skippedCount duplicates.'
-            : 'Added $addedCount default items to template.'
+            skippedCount > 0
+                ? 'Added $addedCount items. Skipped $skippedCount duplicates.'
+                : 'Added $addedCount default items to template.',
           ),
           backgroundColor: Theme.of(context).colorScheme.primary,
         ),
@@ -368,9 +375,11 @@ class _MasterTemplateScreenState extends ConsumerState<MasterTemplateScreen> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('All items from current month alreay exist in template'),
+          content: Text(
+            'All items from current month alreay exist in template',
+          ),
           backgroundColor: Colors.orange,
-        )
+        ),
       );
     }
   }

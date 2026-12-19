@@ -19,11 +19,38 @@ class GroceryListScreen extends ConsumerStatefulWidget {
 
 class _GroceryListScreenState extends ConsumerState<GroceryListScreen> {
   final _searchController = TextEditingController();
+  late final ScrollController _listScrollController;
+  double _lastScrollOffset = 0;
+  bool _isSearchBarVisible = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _listScrollController = ScrollController()..addListener(_handleListScroll);
+  }
 
   @override
   void dispose() {
+    _listScrollController.removeListener(_handleListScroll);
+    _listScrollController.dispose();
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _handleListScroll() {
+    if (!_listScrollController.hasClients) return;
+
+    final offset = _listScrollController.offset;
+    final delta = offset - _lastScrollOffset;
+    _lastScrollOffset = offset;
+
+    if (delta == 0) return;
+
+    // Hide on any downward scroll; reveal again on any upward scroll.
+    final shouldShow = delta < 0;
+    if (shouldShow != _isSearchBarVisible) {
+      setState(() => _isSearchBarVisible = shouldShow);
+    }
   }
 
   Future<void> _deleteItem(GroceryItem item) async {
@@ -45,7 +72,7 @@ class _GroceryListScreenState extends ConsumerState<GroceryListScreen> {
 
   Future<void> _editItem(GroceryItem item) async {
     final selectedMonth = ref.read(selectedMonthProvider);
-    
+
     final result = await showDialog<GroceryItem>(
       context: context,
       builder: (context) => AddEditGroceryDialog(
@@ -92,12 +119,10 @@ class _GroceryListScreenState extends ConsumerState<GroceryListScreen> {
     );
   }
 
-  void _showFetched(BuildContext context, String monthKey){
+  void _showFetched(BuildContext context, String monthKey) {
     showDialog(
       context: context,
-      builder: (context) => FetchedItemsDialog(
-        currentMonthKey : monthKey,
-      ),
+      builder: (context) => FetchedItemsDialog(currentMonthKey: monthKey),
     );
   }
 
@@ -121,14 +146,22 @@ class _GroceryListScreenState extends ConsumerState<GroceryListScreen> {
               error: (_, _) => const GroceryHeader(stats: null),
             ),
             //
-            SearchAndFilterBar(
-              searchController: _searchController,
-              onSearchChanged: (query) {
-                ref.read(searchQueryProvider.notifier).setQuery(query);
-              },
-              onFilterChanged: (filter) {
-                ref.read(filterTypeProvider.notifier).setFilter(filter);
-              },
+            AnimatedSize(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              alignment: Alignment.topCenter,
+              clipBehavior: Clip.antiAlias,
+              child: _isSearchBarVisible
+                  ? SearchAndFilterBar(
+                      searchController: _searchController,
+                      onSearchChanged: (query) {
+                        ref.read(searchQueryProvider.notifier).setQuery(query);
+                      },
+                      onFilterChanged: (filter) {
+                        ref.read(filterTypeProvider.notifier).setFilter(filter);
+                      },
+                    )
+                  : const SizedBox(width: double.infinity),
             ),
             // List
             Expanded(
@@ -141,6 +174,7 @@ class _GroceryListScreenState extends ConsumerState<GroceryListScreen> {
                   data: (items) => items.isEmpty
                       ? const EmptyStateWidget()
                       : ListView.builder(
+                          controller: _listScrollController,
                           padding: const EdgeInsets.only(
                             left: 16,
                             right: 16,
@@ -207,20 +241,16 @@ class _GroceryListScreenState extends ConsumerState<GroceryListScreen> {
             heroTag: 'idea_fab',
             onPressed: () => _showFetched(context, selectedMonth),
             backgroundColor: Colors.amber,
-            child: const Icon(
-              Icons.lightbulb,
-              color: Colors.white,
-              size: 28,
-            ),
+            child: const Icon(Icons.lightbulb, color: Colors.white, size: 28),
           ),
-          const SizedBox(width: 16,),
+          const SizedBox(width: 16),
           // Add item FAB
           FloatingActionButton(
             heroTag: 'add_fab',
             onPressed: _addItem,
             backgroundColor: Theme.of(context).colorScheme.primary,
-            child: const Icon(Icons.add, size: 30,),
-          )
+            child: const Icon(Icons.add, size: 30),
+          ),
         ],
       ),
       // floatingActionButton: FloatingActionButton(
@@ -793,21 +823,24 @@ class _AddEditGroceryDialogState extends ConsumerState<AddEditGroceryDialog> {
     _notesController.dispose();
     super.dispose();
   }
-  
+
   // function to capitalize first letter of each word
   String _capitalizeWords(String text) {
     if (text.isEmpty) return text;
-    
-    return text.split(' ').map((word) {
-      if (word.isEmpty) return word;
-      return word[0].toUpperCase() + word.substring(1).toLowerCase();
-    }).join(' ');
+
+    return text
+        .split(' ')
+        .map((word) {
+          if (word.isEmpty) return word;
+          return word[0].toUpperCase() + word.substring(1).toLowerCase();
+        })
+        .join(' ');
   }
 
-   // function to check for duplicate items
+  // function to check for duplicate items
   bool _isDuplicate(String itemName) {
     final normalizedName = itemName.trim().toLowerCase();
-    
+
     return widget.existingItems.any((item) {
       // Skip the current item when editing
       if (widget.isEditing && item.id == widget.item!.id) {
