@@ -8,7 +8,13 @@ This file records version numbers/builds that have already been used or reserved
 | Version name | Version code (`+code`) | Play status | Notes |
 |---|---:|---|---|
 | 1.0.0 | 1 | Uploaded/released on Play Console | App bundle (as recorded in Play Console: 17 Sept 2026). |
-| 1.0.3 | 4 | Uploaded/released on Play Console | App bundle (as recorded in Play Console: 28 Sept 2026). Current `pubspec.yaml` version. |
+| 1.0.3 | 4 | Uploaded/released on Play Console | App bundle (as recorded in Play Console: 28 Sept 2026). |
+
+## Android — reserved for next upload
+
+| Version name | Version code (`+code`) | Status | Notes |
+|---|---:|---|---|
+| 1.0.4 | 5 | Reserved / planned for next Play upload | Current `pubspec.yaml` version. Do not reuse. |
 
 ### Android rules
 - Never reuse a Play **version code** (the number after `+`).
@@ -34,4 +40,4 @@ These git tags were created during sideload/CI prep and later deleted because no
 
 ## Current source version
 
-- `pubspec.yaml`: `1.0.3+4`
+- `pubspec.yaml`: `1.0.4+5`
